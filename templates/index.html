@@ -1,0 +1,258 @@
+{% extends 'base.html' %} {% block title %}Главная - Каспи Магазин{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <!-- КАТЕГОРИИ -->
+
+  <div class="row mb-5">
+    <div class="col-12">
+      <h2 class="text-center mb-4">Категории товаров</h2>
+      <div class="row justify-content-center">
+        {% for category in categories %}
+        <div class="col-xl-2 col-lg-3 col-md-4 col-6 mb-4">
+          <a
+            href="{% url 'products_by_category' category.slug %}"
+            class="text-decoration-none"
+          >
+            <div class="card text-center h-100 category-card hover-shadow">
+              <div class="card-body p-3">
+                <div class="category-icon mb-3">
+                  <i class="{{ category.get_icon }} fa-2x text-gradient"></i>
+                </div>
+                <h6 class="card-title fw-bold text-dark mb-1">
+                  {{ category.name }}
+                </h6>
+                <small class="text-muted"
+                  >{{ category.products.count }} товаров</small
+                >
+              </div>
+            </div>
+          </a>
+        </div>
+        {% empty %}
+        <div class="col-12">
+          <div class="text-center text-muted py-4">
+            <i class="fas fa-folder-open fa-3x mb-3"></i>
+            <p>Категории пока не добавлены</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- НОВЫЕ ТОВАРЫ -->
+  <div class="row mb-5">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Новые поступления</h2>
+        <a href="{% url 'product_list' %}" class="btn btn-outline-primary"
+          >Все товары</a
+        >
+      </div>
+      <div class="row">
+        {% for product in new_products %}
+        <div class="col-md-3 mb-4">
+          <div class="card h-100 product-card">
+            {% if product.old_price %}
+            <span class="badge bg-danger position-absolute top-0 start-0 m-2">
+              -{{ product.get_discount_percent }}%
+            </span>
+            {% endif %}
+            <img
+              src="{{ product.get_image_url }}"
+              class="card-img-top"
+              alt="{{ product.name }}"
+              sstyle="height: 200px; object-fit: cover;"
+            />
+            <div class="card-body">
+              <h6 class="card-title">{{ product.name }}</h6>
+              <p class="card-text small">
+                {{ product.description|truncatewords:10 }}
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="text-primary fw-bold">{{ product.price }} ₸</span>
+                {% if product.old_price %}
+                <small class="text-muted text-decoration-line-through"
+                  >{{ product.old_price }} ₸</small
+                >
+                {% endif %}
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <a
+                href="{% url 'product_detail' product.slug %}"
+                class="btn btn-primary w-100 btn-sm"
+              >
+                Подробнее
+              </a>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+          <div class="alert alert-info text-center">
+            <h5>Товары пока не добавлены</h5>
+            <p>Скоро здесь появятся новые товары</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ПОПУЛЯРНЫЕ ТОВАРЫ -->
+  <div class="row mb-5">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Популярные товары</h2>
+        <a href="{% url 'product_list' %}" class="btn btn-outline-primary"
+          >Смотреть все</a
+        >
+      </div>
+      <div class="row">
+        {% for product in featured_products %}
+        <div class="col-md-3 mb-4">
+          <div class="card h-100 product-card">
+            {% if product.old_price %}
+            <span class="badge bg-danger position-absolute top-0 start-0 m-2">
+              -{{ product.get_discount_percent }}%
+            </span>
+            {% endif %}
+            <img
+              src="{{ product.get_image_url }}"
+              class="card-img-top"
+              alt="{{ product.name }}"
+              style="height: 200px; object-fit: cover"
+            />
+            <div class="card-body">
+              <h6 class="card-title">{{ product.name }}</h6>
+              <p class="card-text small">
+                {{ product.description|truncatewords:10 }}
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="text-primary fw-bold">{{ product.price }} ₸</span>
+                {% if product.old_price %}
+                <small class="text-muted text-decoration-line-through"
+                  >{{ product.old_price }} ₸</small
+                >
+                {% endif %}
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a
+                  href="{% url 'product_detail' product.slug %}"
+                  class="btn btn-outline-primary btn-sm flex-fill"
+                >
+                  Подробнее
+                </a>
+                {% if product.stock > 0 %}
+                <form
+                  action="{% url 'add_to_cart' product.id %}"
+                  method="post"
+                  class="d-inline"
+                >
+                  {% csrf_token %}
+                  <button
+                    type="submit"
+                    class="btn btn-primary btn-sm"
+                    title="Добавить в корзину"
+                  >
+                    <i class="fas fa-shopping-cart"></i>
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+          <div class="alert alert-info text-center">
+            <h5>Популярные товары</h5>
+            <p>Скоро здесь появятся популярные товары</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .category-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 15px;
+  }
+
+  .category-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .product-card {
+    transition: transform 0.3s ease;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 15px;
+  }
+
+  .product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .card-text {
+    color: #666;
+    font-size: 0.9em;
+    margin-bottom: 15px;
+  }
+  .text-gradient {
+    background: linear-gradient(45deg, #4a90e2, #50c878);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hover-shadow:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(74, 144, 226, 0.15) !important;
+  }
+
+  .category-icon {
+    padding: 15px;
+    border-radius: 50%;
+    background: linear-gradient(
+      45deg,
+      rgba(74, 144, 226, 0.1),
+      rgba(80, 200, 120, 0.1)
+    );
+    display: inline-block;
+    margin-bottom: 15px;
+  }
+  .category-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @media (max-width: 768px) {
+    .category-icon {
+      padding: 12px;
+    }
+
+    .category-icon i {
+      font-size: 1.5rem !important;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+    }
+  }
+</style>
+
+{% endblock %}
